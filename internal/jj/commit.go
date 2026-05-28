@@ -15,6 +15,9 @@ type Commit struct {
 	IsEmpty           bool
 	IsImmutable       bool
 	CommitId          string
+	// Parents holds the shortest-prefix change IDs of this commit's parents,
+	// as Log adds them under ParentsLabel. Empty for the root commit.
+	Parents []string
 }
 
 func (c Commit) IsRoot() bool {

@@ -323,6 +323,7 @@ var builtInActionScopes = map[string][]string{
 	"revisions.target_picker.move_up":               {"revisions.target_picker"},
 	"revisions.timestamp.reset":                     {"revisions.timestamp"},
 	"revisions.toggle_select":                       {"revisions"},
+	"revisions.tracer_toggle":                       {"revisions"},
 	"revisions.workspace.forget":                    {"revisions.workspace"},
 	"revisions.workspace.remove":                    {"revisions.workspace"},
 	"revisions.workspace.rename":                    {"revisions.workspace"},

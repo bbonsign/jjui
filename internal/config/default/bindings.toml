@@ -106,6 +106,7 @@ bindings = [
     { key = "ctrl+r", action = "revisions.refresh", scope = "revisions", desc = "refresh" },
     { key = ["right", "l"], action = "revisions.object_next", scope = "revisions", desc = "next object" },
     { key = ["left", "h"], action = "revisions.object_prev", scope = "revisions", desc = "prev object" },
+    { seq = ["z", "t"], action = "revisions.tracer_toggle", scope = "revisions", desc = "toggle lane tracing" },
 
     # revisions.nav
     { key = ["up", "k"], action = "revisions.move_up", scope = "revisions.nav", desc = "up" },

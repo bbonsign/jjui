@@ -25,6 +25,9 @@ bindings_profile = ":builtin"
   # template = 'builtin_log_compact' # overrides jj's templates.log
   # revset = "zzzzzzz"               # overrides jj's revsets.log
 
+[revisions.tracer]
+  disabled = false # true starts with lane tracing off; toggle it with `z t`
+
 [revisions.abandon]
   retain_bookmarks = false # true moves bookmarks to the parent instead of deleting them
 

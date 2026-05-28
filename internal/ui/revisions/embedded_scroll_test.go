@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
@@ -66,7 +67,7 @@ func embeddedScrollModel(t *testing.T, op blockOp) *Model {
 func screenLines(model *Model) []string {
 	lines := strings.Split(test.Stripped(test.RenderImmediate(model, 20, 10)), "\n")
 	for i := range lines {
-		lines[i] = strings.TrimSpace(lines[i])
+		lines[i] = strings.TrimSpace(ansi.Strip(lines[i]))
 	}
 	return lines
 }

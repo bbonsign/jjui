@@ -341,6 +341,7 @@ function wait_refresh() end
 ---@field split fun()
 ---@field split_parallel fun()
 ---@field toggle_select fun()
+---@field tracer_toggle fun()
 
 ---@class jjui.revisions.abandon
 ---@field apply fun(args?: {force?: boolean})

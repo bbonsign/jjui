@@ -11,7 +11,7 @@ func TestLogAndEvologUseDebugColor(t *testing.T) {
 	logArgs := strings.Join(Log("@", 0, "builtin_log_compact"), " ")
 	evologArgs := strings.Join(Evolog("@"), " ")
 	assert.Contains(t, logArgs, "--color debug")
-	assert.Contains(t, logArgs, "-T builtin_log_compact")
+	assert.Contains(t, logArgs, "++ builtin_log_compact")
 	assert.Contains(t, evologArgs, "--color debug")
 }
 
