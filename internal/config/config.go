@@ -230,6 +230,10 @@ func (m *WindowTitleMode) UnmarshalTOML(data any) error {
 	return nil
 }
 
+type TracerConfig struct {
+	Disabled bool `toml:"disabled"`
+}
+
 type RevisionsConfig struct {
 	Limit          int                  `toml:"limit"`
 	LogBatchSize   int                  `toml:"log_batch_size"`
@@ -238,6 +242,7 @@ type RevisionsConfig struct {
 	Abandon        AbandonConfig        `toml:"abandon"`
 	Workspace      WorkspaceConfig      `toml:"workspace"`
 	InlineDescribe InlineDescribeConfig `toml:"inline_describe"`
+	Tracer         TracerConfig         `toml:"tracer"`
 }
 
 type InlineDescribeConfig struct {

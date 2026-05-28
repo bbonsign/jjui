@@ -65,3 +65,22 @@ func TestParseRows_LabelledOutput(t *testing.T) {
 	}
 	assert.Equal(t, "(empty) a >> b << c::d", description.String())
 }
+
+func TestParseRows_LabelledParentsMoveIntoCommit(t *testing.T) {
+	// Captured from jj.Log's template on a merge: the parents field sits between the node and the change id.
+	log := "<<log commit node working_copy mutable::@>>    <<log commit jjui_parents::r,u>><<log commit working_copy mutable change_id shortest prefix::v>><<log commit working_copy mutable change_id shortest rest::kvmllnm>><<log commit working_copy mutable:: >><<log commit working_copy mutable description first_line::merge>>\n" +
+		"├─╮\n" +
+		"│ <<log commit node mutable::○>>  <<log commit jjui_parents::z>><<log commit mutable change_id shortest prefix::u>><<log commit mutable change_id shortest rest::tomnwro>>\n" +
+		"<<log commit node mutable::○>> │  <<log commit jjui_parents::z>><<log commit mutable change_id shortest prefix::r>><<log commit mutable change_id shortest rest::nmprnqw>>\n" +
+		"├─╯\n" +
+		"<<log commit node immutable::◆>>  <<log commit immutable change_id shortest prefix::z>><<log commit immutable change_id shortest rest::zzzzzzz>><<log commit immutable root::root()>>\n"
+	rows := ParseRows(strings.NewReader(log))
+	assert.Len(t, rows, 4)
+	assert.Equal(t, []string{"r", "u"}, rows[0].Commit.Parents)
+	assert.Equal(t, "v", rows[0].Commit.ChangeId)
+	assert.Equal(t, 5, rows[0].Indent)
+	assert.Equal(t, "v", rows[0].Lines[0].Segments[0].Text, "the parents field is not drawn")
+	assert.Equal(t, []string{"z"}, rows[1].Commit.Parents)
+	assert.Equal(t, []string{"z"}, rows[2].Commit.Parents)
+	assert.Empty(t, rows[3].Commit.Parents)
+}

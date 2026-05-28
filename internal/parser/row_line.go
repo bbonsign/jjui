@@ -119,6 +119,22 @@ func (gr *GraphRowLine) ParseRevisionNode() (int, *jj.Commit) {
 	return -1, nil
 }
 
+// takeParents moves the parent change ids jj.Log adds to a revision line into
+// the commit and returns the line without them.
+func takeParents(commit *jj.Commit, segments []*screen.Segment) []*screen.Segment {
+	return slices.DeleteFunc(segments, func(s *screen.Segment) bool {
+		if !s.HasLabel(jj.ParentsLabel) {
+			return false
+		}
+		for parent := range strings.SplitSeq(s.Text, ",") {
+			if parent = strings.TrimSpace(parent); parent != "" {
+				commit.Parents = append(commit.Parents, parent)
+			}
+		}
+		return true
+	})
+}
+
 // applyLabels fills in commit metadata from the labelled segments of a line.
 // The first change id and commit id rendered for the revision win.
 func applyLabels(commit *jj.Commit, segments []*screen.Segment) {

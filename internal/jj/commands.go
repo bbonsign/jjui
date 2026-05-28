@@ -18,8 +18,10 @@ const (
 	ObjectChangeIdPlaceholder = "$object.change_id"
 	ObjectCommitIdPlaceholder = "$object.commit_id"
 	PreviewWidthPlaceholder   = "$preview_width"
-	FromPlaceholder           = "$from"
-	ToPlaceholder             = "$to"
+	// ParentsLabel labels the parent change ids Log adds to each revision.
+	ParentsLabel    = "jjui_parents"
+	FromPlaceholder = "$from"
+	ToPlaceholder   = "$to"
 
 	// CheckedFilesPlaceholder user checked file names, separated by `\t` tab.
 	// tab is a lot less common than spaces on filenames
@@ -58,6 +60,10 @@ func Log(revset string, limit int, jjTemplate string) CommandArgs {
 	if template == "" {
 		template = jjTemplate
 	}
+	// Prefix each revision with its parents' change ids so the lane tracer
+	// can follow ancestry. The parser reads this labelled field and removes
+	// it before drawing; stringify keeps the ids' own labels out of it.
+	template = fmt.Sprintf(`label("%s", stringify(parents.map(|p| p.change_id().shortest()).join(","))) ++ %s`, ParentsLabel, template)
 	args = append(args, "-T", template)
 	return args
 }

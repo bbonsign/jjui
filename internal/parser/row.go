@@ -136,6 +136,7 @@ func (row *Row) AddLine(line *GraphRowLine) {
 		return
 	}
 	line.splitGutter(row.Indent)
+	line.Segments = takeParents(row.Commit, line.Segments)
 	applyLabels(row.Commit, line.Segments)
 	line.Flags = line.labelledFlags()
 	if line.Flags == 0 && len(row.Lines) > 0 {

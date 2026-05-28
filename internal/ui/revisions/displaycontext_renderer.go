@@ -25,6 +25,7 @@ type DisplayContextRenderer struct {
 	matchedStyle   style.Style
 	objectStyle    style.Style
 	checkedStyle   style.Style
+	tracer         parser.LaneTracer
 	selectionFocus bool
 	// focusedObject is drawn as the terminal cursor on the selected row.
 	focusedObject *textObject
@@ -37,6 +38,7 @@ type itemRenderer struct {
 	renderer        *DisplayContextRenderer
 	dl              *render.DisplayContext
 	row             parser.Row
+	rowIndex        int
 	isHighlighted   bool
 	op              operations.Operation
 	segmentRenderer operations.SegmentRenderer
@@ -83,6 +85,12 @@ func (r *DisplayContextRenderer) SetSelectionFocused(focused bool) {
 	r.selectionFocus = focused
 }
 
+// SetTracer installs a lane tracer used to dim off-lane rows and gutter
+// cells. Pass nil (or NoopTracer{}) to disable dimming.
+func (r *DisplayContextRenderer) SetTracer(t parser.LaneTracer) {
+	r.tracer = t
+}
+
 // Render renders the revisions list to a DisplayContext
 func (r *DisplayContextRenderer) Render(
 	dl *render.DisplayContext,
@@ -113,6 +121,14 @@ func (r *DisplayContextRenderer) Render(
 
 		// Render the item content
 		r.renderItemToDisplayContext(dl, index, item, rect, isSelected, operation, segmentRenderer, quickSearch)
+
+		// Dim off-lane rows. Only dim the content area (past the gutter), so
+		// gutter cells that the tracer marked as in-lane (e.g. the trunk │
+		// passing through a side-branch commit's row) keep their normal color.
+		if r.tracer != nil && !isSelected && !r.tracer.IsInSameLane(index) {
+			contentRect, _, _ := r.itemContentRect(item, rect, rect.Min.Y)
+			dl.AddDim(contentRect, 0)
+		}
 	}
 
 	// Click message factory
@@ -236,7 +252,7 @@ func (r *DisplayContextRenderer) focusedObjectColumns(
 		segmentRenderer: segmentRenderer,
 		SearchText:      quickSearch,
 	}
-	columns := ir.renderLine(scratch.Text(0, 0, 0), item.Lines[o.line])
+	columns := ir.renderLine(scratch.Text(0, 0, 0), o.line, item.Lines[o.line])
 	start := screenColumn(columns, o.x)
 	return start, start + o.width, true
 }
@@ -292,6 +308,7 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 		renderer:        r,
 		dl:              dl,
 		row:             item,
+		rowIndex:        index,
 		isHighlighted:   isSelected,
 		op:              operation,
 		segmentRenderer: segmentRenderer,
@@ -381,7 +398,7 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 			dl.AddHighlight(lineRect, r.selectedStyle, 1)
 		}
 		tb := dl.Text(lineRect.Min.X, lineRect.Min.Y, 0)
-		columns := ir.renderLine(tb, line)
+		columns := ir.renderLine(tb, i, line)
 		tb.Done()
 		for _, o := range objects {
 			if o.line == i && o.width > 0 {
@@ -554,7 +571,7 @@ func screenColumn(columns []segmentColumn, raw int) int {
 
 // renderLine writes a line into a TextBuilder (helper for itemRenderer) and
 // returns where its segments landed.
-func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRowLine) []segmentColumn {
+func (ir *itemRenderer) renderLine(tb *render.TextBuilder, lineIndex int, line *parser.GraphRowLine) []segmentColumn {
 	currentX := 0
 	rawX := 0
 	var columns []segmentColumn
@@ -570,12 +587,21 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	// Only highlight lines with the Highlightable flag
 	lineIsHighlightable := line.Flags&parser.Highlightable == parser.Highlightable
 
-	// Render gutter (no tracer support for now)
-	for _, segment := range line.Gutter.Segments {
+	// Render gutter, optionally dimming/rewriting cells via the lane tracer.
+	tracer := ir.renderer.tracer
+	for col, segment := range line.Gutter.Segments {
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
-		tb.Styled(segment.Text, segment.Style.Inherit(ir.renderer.textStyle))
-		currentX += render.StringWidth(segment.Text)
+		cellStyle := segment.Style.Inherit(ir.renderer.textStyle)
+		text := segment.Text
+		if tracer != nil {
+			text = tracer.UpdateGutterText(ir.rowIndex, lineIndex, col, text)
+			if !tracer.IsGutterInLane(ir.rowIndex, lineIndex, col) {
+				cellStyle = cellStyle.Faint(true).Inherit(ir.renderer.dimmedStyle)
+			}
+		}
+		tb.Styled(text, cellStyle)
+		currentX += render.StringWidth(text)
 	}
 
 	// writeWith lets an operation write into the line and keeps currentX in step.

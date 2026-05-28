@@ -108,6 +108,7 @@ bindings = [
     { key = "$", action = "ui.exec_shell", scope = "revisions", desc = "exec shell" },
     { key = "shift+w", action = "ui.open_command_history", scope = "revisions", desc = "command history" },
     { key = "ctrl+r", action = "revisions.refresh", scope = "revisions", desc = "refresh" },
+    { seq = ["z", "t"], action = "revisions.tracer_toggle", scope = "revisions", desc = "toggle lane tracing" },
 
     # revisions.nav
     { key = ["up", "k"], action = "revisions.move_up", scope = "revisions.nav", desc = "up" },
