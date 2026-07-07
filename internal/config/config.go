@@ -266,6 +266,9 @@ type PreviewConfig struct {
 	Position    string                         `toml:"position"`
 	Size        float64                        `toml:"size"`
 	SizeStep    float64                        `toml:"size_step"`
+	// DiffRangeCommand, when set, renders the diff range operation through
+	// an external command instead of the internal diff viewer.
+	DiffRangeCommand []string `toml:"diff_range_command"`
 }
 
 type PreviewObjectConfig struct {

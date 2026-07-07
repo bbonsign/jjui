@@ -18,6 +18,8 @@ const (
 	ObjectChangeIdPlaceholder = "$object.change_id"
 	ObjectCommitIdPlaceholder = "$object.commit_id"
 	PreviewWidthPlaceholder   = "$preview_width"
+	FromPlaceholder           = "$from"
+	ToPlaceholder             = "$to"
 
 	// CheckedFilesPlaceholder user checked file names, separated by `\t` tab.
 	// tab is a lot less common than spaces on filenames
