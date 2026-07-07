@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/jj/source"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -92,18 +93,25 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	case intents.Cancel:
 		return common.Close, true
 	case intents.Apply:
+		from := o.fromName
+		if strings.TrimSpace(from) == "" {
+			from = o.from.GetChangeId()
+		}
+		to := ""
+		if o.hasTo {
+			to = o.toName
+			if strings.TrimSpace(to) == "" {
+				to = o.to.GetChangeId()
+			}
+		}
+		if custom := config.Current.Preview.DiffRangeCommand; len(custom) > 0 {
+			args := jj.TemplatedArgs(custom, map[string]string{
+				jj.FromPlaceholder: from,
+				jj.ToPlaceholder:   to,
+			})
+			return tea.Sequence(common.Close, o.context.RunInteractiveCommand(args, nil)), true
+		}
 		command := func() tea.Msg {
-			from := o.fromName
-			if strings.TrimSpace(from) == "" {
-				from = o.from.GetChangeId()
-			}
-			to := ""
-			if o.hasTo {
-				to = o.toName
-				if strings.TrimSpace(to) == "" {
-					to = o.to.GetChangeId()
-				}
-			}
 			args := jj.DiffRange(from, to)
 			if output, err := o.context.RunCommandImmediateWithEnv(args, o.context.DiffEnv()); err != nil {
 				return intents.AddMessage{Text: err.Error()}
